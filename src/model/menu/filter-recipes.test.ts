@@ -10,6 +10,11 @@ describe('filterRecipes', () => {
     expect(result).toHaveLength(MOCK_RECIPES.length);
   });
 
+  it('возвращает тот же референс, когда фильтров нет', () => {
+    const result = filterRecipes(MOCK_RECIPES, '   ', ALL_CATEGORY);
+    expect(result).toBe(MOCK_RECIPES);
+  });
+
   it('фильтрует по категории', () => {
     const result = filterRecipes(MOCK_RECIPES, '', 'salad');
     expect(result.length).toBeGreaterThan(0);
@@ -40,5 +45,10 @@ describe('filterRecipes', () => {
     const before = [...MOCK_RECIPES];
     filterRecipes(MOCK_RECIPES, 'борщ', 'first');
     expect(MOCK_RECIPES).toEqual(before);
+  });
+
+  it('находит по нескольким словам в любом порядке', () => {
+    const result = filterRecipes(MOCK_RECIPES, 'цезарь салат', ALL_CATEGORY);
+    expect(result.map((r) => r.id)).toContain('recipe-1');
   });
 });
