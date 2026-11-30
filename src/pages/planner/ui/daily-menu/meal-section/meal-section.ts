@@ -11,7 +11,11 @@ import { renderMenuItem } from '../menu-item';
 
 import './meal-section.css';
 
-export function renderMealSection(slotName: MealSlot, recipes: Recipe[]) {
+export function renderMealSection(
+  slotName: MealSlot,
+  recipes: Recipe[],
+  onRemove: (slot: MealSlot, recipeId: string) => void,
+) {
   const slotContainer = new BaseComponent({
     className: ['meal-section'],
   });
@@ -44,7 +48,9 @@ export function renderMealSection(slotName: MealSlot, recipes: Recipe[]) {
   });
 
   for (const recipe of recipes) {
-    slotList.append(renderMenuItem(recipe));
+    slotList.append(
+      renderMenuItem(recipe, () => onRemove(slotName, recipe.id)),
+    );
   }
 
   const slotButton = createButtonWithIcon({
