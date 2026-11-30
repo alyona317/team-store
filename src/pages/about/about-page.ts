@@ -28,14 +28,16 @@ export function renderAboutUsPage(): string {
       lastName: 'Ощепкова',
       github: 'alyona317',
       photoFile: 'alena317.jpeg',
-      description: 'текст',
+      description:
+        'Разработала список покупок, с возможностью добавления своих продуктов, связала его с меню планера и добавила сохранение покупок в браузере.',
     },
     {
       firstName: 'Анна',
       lastName: 'Демьянович',
       github: 'theFoxTale',
       photoFile: 'theFoxTale.jpeg',
-      description: 'текст',
+      description:
+        'Разработала каталог с поиском и фильтрами по категориям. Реализовала управление меню на день с автоматическим обновлением интерфейса при добавлении и удалении рецептов.',
     },
   ];
 
