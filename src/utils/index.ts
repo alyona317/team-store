@@ -7,3 +7,5 @@ export {
   getAllElementsWithType,
 } from './selectors';
 export type { Queryable } from './selectors';
+
+export { normalizeName } from './normalize-name.ts';

@@ -30,6 +30,9 @@
   transform: translateY(-2px);
   box-shadow: 0 6px 10px -6px rgba(45, 68, 138, 0.5);
 }
+.recipe-filters__chip:hover:not(.recipe-filters__chip--active) {
+  background: var(--ink-background);
+}
 
 .recipe-filters__chip--active {
   background: var(--color-ink);

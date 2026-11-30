@@ -9,6 +9,7 @@ import {
   renderPlannerPage,
   renderShoppingPage,
 } from './pages';
+import { menuState } from './state';
 
 // Тип, который может возвращать страница (строка или компонент)
 type PageResult = string | BaseComponent;
@@ -34,11 +35,7 @@ const routes: Route[] = [
   {
     path: '/shopping',
     label: 'Список покупок',
-    render: () =>
-      renderShoppingPage(
-        { slots: { breakfast: [], lunch: [], dinner: [], snack: [] } },
-        [],
-      ),
+    render: renderShoppingPage,
   },
 ];
 
@@ -86,6 +83,13 @@ if (app) {
     const link = event.target instanceof Element && event.target.closest('a');
     if (link && link.href === window.location.href) {
       event.preventDefault();
+    }
+  });
+
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) {
+      menuState.restore();
+      renderPage();
     }
   });
 

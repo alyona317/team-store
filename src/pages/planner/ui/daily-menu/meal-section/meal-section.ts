@@ -1,17 +1,20 @@
 import threeLines from '../../../../../assets/images/three-lines.webp';
-import addIcon from '../../../../../assets/svg/add.svg?raw';
 
-import { createButtonWithIcon } from '../../../../../components';
 import { BaseComponent } from '../../../../../core';
 import { MEAL_SLOT_LABELS } from '../../../../../model/labels.ts';
 import type { MealSlot, Recipe } from '../../../../../model/types.ts';
-import { createSvgElement } from '../../../../../utils';
+import { menuState } from '../../../../../state';
 
 import { renderMenuItem } from '../menu-item';
+import { renderAddDish } from './add-dish';
 
 import './meal-section.css';
 
-export function renderMealSection(slotName: MealSlot, recipes: Recipe[]) {
+export function renderMealSection(
+  slotName: MealSlot,
+  recipes: Recipe[],
+  catalog: Recipe[],
+) {
   const slotContainer = new BaseComponent({
     className: ['meal-section'],
   });
@@ -43,17 +46,27 @@ export function renderMealSection(slotName: MealSlot, recipes: Recipe[]) {
     className: ['meal-section__list'],
   });
 
-  for (const recipe of recipes) {
-    slotList.append(renderMenuItem(recipe));
+  if (recipes.length === 0) {
+    slotList.append(
+      new BaseComponent({
+        tag: 'li',
+        className: ['meal-section__empty'],
+        text: 'Пока ничего не добавлено',
+      }),
+    );
+  } else {
+    for (const recipe of recipes) {
+      slotList.append(
+        renderMenuItem(recipe, () => menuState.remove(slotName, recipe.id)),
+      );
+    }
   }
 
-  const slotButton = createButtonWithIcon({
-    text: 'Добавить блюдо',
-    icon: createSvgElement(addIcon),
-    className: ['meal-section__button'],
-  });
-
-  slotContainer.append(slotHeader, slotList, slotButton);
+  slotContainer.append(
+    slotHeader,
+    slotList,
+    renderAddDish(slotName, recipes, catalog),
+  );
 
   return slotContainer;
 }
