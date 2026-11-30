@@ -15,6 +15,13 @@ export default defineConfig(
       'no-var': 'error',
       'prefer-const': 'error',
       'no-console': 'error',
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        {
+          argsIgnorePattern: '^_',
+          varsIgnorePattern: '^_',
+        },
+      ],
     },
   },
   {

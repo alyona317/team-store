@@ -1,5 +1,5 @@
 import { BaseComponent } from '../../../../core';
-import { MOCK_RECIPES } from '../../../../data';
+import { plannerState } from '../../../../state';
 
 import { renderRecipeCardSection } from './recipe-card';
 import { renderRecipeFiltersSection } from './recipe-filters';
@@ -19,7 +19,7 @@ export function renderRecipeCatalog(): BaseComponent {
   recipesContainer.append(
     recipesHeader,
     renderRecipeFiltersSection(),
-    renderRecipeCardSection(MOCK_RECIPES),
+    renderRecipeCardSection(plannerState.visibleRecipes$),
   );
 
   return recipesContainer;

@@ -1,10 +1,11 @@
 import { BaseComponent } from '../../../../../core';
+import { plannerState } from '../../../../../state';
+import { getAllElementsWithType } from '../../../../../utils';
+
 import {
   FILTER_CATEGORIES,
   FILTER_CATEGORY_LABELS,
 } from '../../../../../model/labels.ts';
-import { ALL_CATEGORY } from '../../../../../model/types.ts';
-
 import { renderSearchField } from '../search-field';
 
 import './recipe-filters.css';
@@ -19,28 +20,44 @@ export function renderRecipeFiltersSection(): BaseComponent {
   });
 
   for (const category of FILTER_CATEGORIES) {
-    filters.append(
-      new BaseComponent({
-        tag: 'button',
-        className: [
-          'recipe-filters__chip',
-          ...(category === ALL_CATEGORY
-            ? ['recipe-filters__chip--active']
-            : []),
-        ],
-        attrs: { 'aria-pressed': category === ALL_CATEGORY ? 'true' : 'false' },
-        text: FILTER_CATEGORY_LABELS[category],
-      }),
-    );
+    const chip = new BaseComponent({
+      tag: 'button',
+      className: ['recipe-filters__chip'],
+      attrs: {
+        type: 'button',
+        'data-category': category,
+        'aria-pressed': 'false',
+      },
+      text: FILTER_CATEGORY_LABELS[category],
+    });
+
+    chip.addEventListener('click', () => plannerState.category$.set(category));
+
+    filters.append(chip);
   }
 
   filtersContainer.append(
     renderSearchField({
       placeholder: 'Найти рецепт...',
       label: 'Найти рецепт',
+      onInput: (value) => plannerState.search$.set(value),
     }),
     filters,
   );
+
+  filtersContainer.subscribe(plannerState.category$, (active) => {
+    const allChips = getAllElementsWithType(
+      HTMLButtonElement,
+      '.recipe-filters__chip',
+      filtersContainer.element,
+    );
+
+    for (const chip of allChips) {
+      const isActive = chip.dataset.category === active;
+      chip.classList.toggle('recipe-filters__chip--active', isActive);
+      chip.setAttribute('aria-pressed', String(isActive));
+    }
+  });
 
   return filtersContainer;
 }
