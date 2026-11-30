@@ -10,6 +10,8 @@ type StoredShoppingList = {
   customItems?: unknown;
   checkedKeys?: unknown;
   removedKeys?: unknown;
+  orphanedKeys?: unknown;
+  menuItemKeys?: unknown;
   menu?: unknown;
 };
 
@@ -27,7 +29,23 @@ export function transferMenuToShoppingList(menu: Menu): void {
     customItems: Array.isArray(stored?.customItems) ? stored.customItems : [],
     checkedKeys: Array.isArray(stored?.checkedKeys) ? stored.checkedKeys : [],
     removedKeys: [],
+    orphanedKeys: Array.isArray(stored?.orphanedKeys)
+      ? stored.orphanedKeys
+      : [],
+    menuItemKeys: Array.isArray(stored?.menuItemKeys)
+      ? stored.menuItemKeys
+      : [],
   });
+}
+
+function sameKeys(left: Set<string>, right: Set<string>): boolean {
+  if (left.size !== right.size) return false;
+
+  for (const key of left) {
+    if (!right.has(key)) return false;
+  }
+
+  return true;
 }
 
 function isCustomItem(value: unknown): value is ShoppingItem {
@@ -65,11 +83,23 @@ export function createShoppingListState(initialMenu: Menu, recipes: Recipe[]) {
 
   const checkedKeys = readKeys(stored?.checkedKeys);
   const removedKeys = readKeys(stored?.removedKeys);
+  const orphanedKeys = readKeys(stored?.orphanedKeys);
+  const knownMenuItemKeys = readKeys(stored?.menuItemKeys);
   const recipeIds = new Set(recipes.map(({ id }) => id));
   let menu = snapshot ?? initialMenu;
   const menuIsSnapshot = snapshot !== undefined;
   let menuItems = aggregateIngredients(menu, recipes);
   let nextCustomId = 0;
+
+  const orphanedBefore = new Set(orphanedKeys);
+  const keysBefore = new Set(knownMenuItemKeys);
+  reconcileOrphans();
+  if (
+    !sameKeys(orphanedKeys, orphanedBefore) ||
+    !sameKeys(knownMenuItemKeys, keysBefore)
+  ) {
+    writeStoredLists();
+  }
 
   function mergeCustomItem(item: ShoppingItem) {
     const ingredientKey = makeItemKey(item.name, item.unit);
@@ -94,12 +124,52 @@ export function createShoppingListState(initialMenu: Menu, recipes: Recipe[]) {
     return item.key;
   }
 
-  function save() {
-    const record: StoredShoppingList = {
+  function reconcileOrphans() {
+    const currentKeys = new Set(menuItems.map((item) => item.key));
+    for (const key of knownMenuItemKeys) {
+      if (!currentKeys.has(key) && !removedKeys.has(key)) {
+        orphanedKeys.add(key);
+      }
+    }
+    for (const key of [...orphanedKeys]) {
+      if (currentKeys.has(key)) orphanedKeys.delete(key);
+    }
+    knownMenuItemKeys.clear();
+    for (const key of currentKeys) knownMenuItemKeys.add(key);
+  }
+
+  function listRecord(): StoredShoppingList {
+    return {
       customItems: Array.from(customItems.values()),
       checkedKeys: Array.from(checkedKeys),
       removedKeys: Array.from(removedKeys),
+      orphanedKeys: Array.from(orphanedKeys),
+      menuItemKeys: menuItems.map((item) => item.key),
     };
+  }
+
+  /** Обновляет только отметки «больше не нужно», не перезаписывая ещё не слитые добавки. */
+  function writeStoredLists() {
+    const record = listRecord();
+
+    record.customItems = Array.isArray(stored?.customItems)
+      ? stored.customItems
+      : [];
+
+    record.checkedKeys = Array.isArray(stored?.checkedKeys)
+      ? stored.checkedKeys
+      : [];
+
+    record.removedKeys = Array.isArray(stored?.removedKeys)
+      ? stored.removedKeys
+      : [];
+
+    if (isMenu(stored?.menu)) record.menu = stored.menu;
+    writeLocalStorage(storageKey, record);
+  }
+
+  function save() {
+    const record = listRecord();
     if (menuIsSnapshot) record.menu = menu;
     writeLocalStorage(storageKey, record);
   }
@@ -118,6 +188,11 @@ export function createShoppingListState(initialMenu: Menu, recipes: Recipe[]) {
     updateMenu(nextMenu: Menu) {
       menu = nextMenu;
       menuItems = aggregateIngredients(menu, recipes);
+      reconcileOrphans();
+      save();
+    },
+    get orphanedKeys() {
+      return new Set(orphanedKeys);
     },
     get recipeCount() {
       return Object.values(menu.slots)

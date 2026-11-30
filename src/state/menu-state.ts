@@ -1,10 +1,14 @@
 import { Observable } from '../core';
-import { MOCK_MENU_FILLED } from '../data';
+import { MOCK_MENU_EMPTY } from '../data';
 import { addRecipeToSlot, removeRecipeFromSlot } from '../model/menu';
 import { MEAL_SLOTS, type MealSlot, type Menu } from '../model/types';
 import { readLocalStorage, writeLocalStorage } from './local-storage';
 
 const storageKey = 'meal-planner:menu';
+
+function emptyMenu(): Menu {
+  return structuredClone(MOCK_MENU_EMPTY);
+}
 
 export function isMenu(value: unknown): value is Menu {
   if (!value || typeof value !== 'object' || !('slots' in value)) return false;
@@ -25,13 +29,10 @@ function readMenu(): Menu | undefined {
 }
 
 export class MenuState {
-  readonly menu$ = new Observable<Menu>(
-    readMenu() ?? structuredClone(MOCK_MENU_FILLED),
-  );
+  readonly menu$ = new Observable<Menu>(readMenu() ?? emptyMenu());
 
   restore(): void {
-    const menu = readMenu();
-    if (menu) this.menu$.set(menu);
+    this.menu$.set(readMenu() ?? emptyMenu());
   }
 
   add(slot: MealSlot, recipeId: string): void {
