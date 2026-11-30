@@ -3,68 +3,73 @@ import noImage from '../../../../../assets/recipes/no-image.webp';
 import fireIcon from '../../../../../assets/svg/fire.svg?raw';
 import timerIcon from '../../../../../assets/svg/timer.svg?raw';
 
-import { BaseComponent } from '../../../../../core';
+import { BaseComponent, Observable } from '../../../../../core';
 import type { Recipe } from '../../../../../model/types.ts';
 import { renderInfoItem } from '../info-item';
 
 import './recipe-card.css';
 
-export function renderRecipeCardSection(recipes: Recipe[]): BaseComponent {
-  const recipeContainer = new BaseComponent({
-    className: ['recipe-list'],
+export function renderRecipeCardSection(
+  visibleRecipes$: Observable<Recipe[]>,
+): BaseComponent {
+  const container = new BaseComponent({ className: ['recipe-list'] });
+
+  container.subscribe(visibleRecipes$, (recipes) => {
+    container.clear();
+    for (const recipe of recipes) {
+      container.append(buildCard(recipe));
+    }
   });
 
-  for (const recipe of recipes) {
-    const recipeCard = new BaseComponent({
-      className: ['recipe-card'],
-      attrs: { 'data-recipe-id': recipe.id },
-    });
+  return container;
+}
 
-    const image = new BaseComponent({
+function buildCard(recipe: Recipe): BaseComponent {
+  const recipeCard = new BaseComponent({
+    className: ['recipe-card'],
+    attrs: { 'data-recipe-id': recipe.id },
+  });
+
+  const image = new BaseComponent({
+    tag: 'img',
+    className: ['recipe-card__image'],
+    attrs: {
+      src: recipe.image ?? noImage,
+      alt: recipe.title,
+    },
+  });
+
+  const title = new BaseComponent({
+    tag: 'span',
+    className: ['recipe-card__title'],
+    text: recipe.title,
+  });
+
+  const underlineImage = new BaseComponent({
+    tag: 'span',
+    className: ['recipe-card__underline'],
+    attrs: { 'aria-hidden': 'true' },
+  });
+  underlineImage.append(
+    new BaseComponent({
       tag: 'img',
-      className: ['recipe-card__image'],
-      attrs: {
-        src: recipe.image ?? noImage,
-        alt: recipe.title,
-      },
-    });
+      attrs: { src: underline, alt: '' },
+    }),
+  );
 
-    const title = new BaseComponent({
-      tag: 'span',
-      className: ['recipe-card__title'],
-      text: recipe.title,
-    });
+  const infoContainer = new BaseComponent({
+    className: ['recipe-card__info'],
+  });
 
-    const underlineImage = new BaseComponent({
-      tag: 'span',
-      className: ['recipe-card__underline'],
-      attrs: { 'aria-hidden': 'true' },
-    });
-    underlineImage.append(
-      new BaseComponent({
-        tag: 'img',
-        attrs: { src: underline, alt: '' },
-      }),
-    );
-
-    const infoContainer = new BaseComponent({
-      className: ['recipe-card__info'],
-    });
-
-    if (recipe.calories !== undefined) {
-      infoContainer.append(
-        renderInfoItem(fireIcon, String(recipe.calories) + ' ккал'),
-      );
-    }
-
+  if (recipe.calories !== undefined) {
     infoContainer.append(
-      renderInfoItem(timerIcon, recipe.cookingTime + ' мин'),
+      renderInfoItem(fireIcon, String(recipe.calories) + ' ккал'),
     );
-
-    recipeCard.append(image, title, underlineImage, infoContainer);
-
-    recipeContainer.append(recipeCard);
   }
 
-  return recipeContainer;
+  infoContainer.append(renderInfoItem(timerIcon, recipe.cookingTime + ' мин'));
+
+  recipeCard.append(image, title, underlineImage, infoContainer);
+
+  return recipeCard;
 }
