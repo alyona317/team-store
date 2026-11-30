@@ -81,9 +81,6 @@ export function renderShoppingPage(): BaseComponent {
     renderItems();
   });
 
-  page.subscribe(menuState.menu$, (menu) => {
-    state.updateMenu(menu);
-    renderItems();
-  });
+  renderItems();
   return page;
 }

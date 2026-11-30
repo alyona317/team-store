@@ -6,7 +6,7 @@ import { readLocalStorage, writeLocalStorage } from './local-storage';
 
 const storageKey = 'meal-planner:menu';
 
-function isMenu(value: unknown): value is Menu {
+export function isMenu(value: unknown): value is Menu {
   if (!value || typeof value !== 'object' || !('slots' in value)) return false;
 
   const slots = value.slots;

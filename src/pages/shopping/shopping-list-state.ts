@@ -2,8 +2,33 @@ import { aggregateIngredients } from '../../model/shopping-list/aggregate-ingred
 import { makeItemKey } from '../../model/shopping-list/make-item-key';
 import type { Menu, Recipe, ShoppingItem } from '../../model/types';
 import { readLocalStorage, writeLocalStorage } from '../../state/local-storage';
+import { isMenu } from '../../state/menu-state';
 
 const storageKey = 'meal-planner:shopping';
+
+type StoredShoppingList = {
+  customItems?: unknown;
+  checkedKeys?: unknown;
+  removedKeys?: unknown;
+  menu?: unknown;
+};
+
+function readStored(): StoredShoppingList | undefined {
+  const stored = readLocalStorage(storageKey);
+  if (!stored || typeof stored !== 'object') return undefined;
+  return stored;
+}
+
+/** Запоминает меню дня как источник списка покупок. Удалённые ингредиенты возвращаются в список. */
+export function transferMenuToShoppingList(menu: Menu): void {
+  const stored = readStored();
+  writeLocalStorage(storageKey, {
+    menu,
+    customItems: Array.isArray(stored?.customItems) ? stored.customItems : [],
+    checkedKeys: Array.isArray(stored?.checkedKeys) ? stored.checkedKeys : [],
+    removedKeys: [],
+  });
+}
 
 function isCustomItem(value: unknown): value is ShoppingItem {
   if (!value || typeof value !== 'object') return false;
@@ -30,14 +55,8 @@ function readKeys(value: unknown): Set<string> {
 }
 
 export function createShoppingListState(initialMenu: Menu, recipes: Recipe[]) {
-  const stored = readLocalStorage(storageKey) as
-    | {
-        customItems?: unknown;
-        checkedKeys?: unknown;
-        removedKeys?: unknown;
-      }
-    | null
-    | undefined;
+  const stored = readStored();
+  const snapshot = isMenu(stored?.menu) ? stored.menu : undefined;
   const customItems = new Map<string, ShoppingItem>();
   const storedItems = Array.isArray(stored?.customItems)
     ? stored.customItems.filter(isCustomItem)
@@ -47,7 +66,8 @@ export function createShoppingListState(initialMenu: Menu, recipes: Recipe[]) {
   const checkedKeys = readKeys(stored?.checkedKeys);
   const removedKeys = readKeys(stored?.removedKeys);
   const recipeIds = new Set(recipes.map(({ id }) => id));
-  let menu = initialMenu;
+  let menu = snapshot ?? initialMenu;
+  const menuIsSnapshot = snapshot !== undefined;
   let menuItems = aggregateIngredients(menu, recipes);
   let nextCustomId = 0;
 
@@ -75,11 +95,13 @@ export function createShoppingListState(initialMenu: Menu, recipes: Recipe[]) {
   }
 
   function save() {
-    writeLocalStorage(storageKey, {
+    const record: StoredShoppingList = {
       customItems: Array.from(customItems.values()),
       checkedKeys: Array.from(checkedKeys),
       removedKeys: Array.from(removedKeys),
-    });
+    };
+    if (menuIsSnapshot) record.menu = menu;
+    writeLocalStorage(storageKey, record);
   }
 
   function remove(key: string) {
