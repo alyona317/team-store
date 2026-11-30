@@ -1,12 +1,12 @@
-import { ALL_CATEGORY } from '../types';
-import type { FilterCategory, Recipe } from '../types';
+import { ALL_CATEGORY, type FilterCategory, type Recipe } from '../types';
+import { normalizeName } from '../../utils';
 
 export function filterRecipes(
   recipes: Recipe[],
   query: string,
   category: FilterCategory,
 ): Recipe[] {
-  const normalizedQuery = query.trim().toLowerCase();
+  const normalizedQuery = normalizeName(query);
 
   // ничего не фильтруем — возвращаем исходный референс,
   // чтобы не провоцировать лишний вызов Observable
@@ -22,12 +22,11 @@ export function filterRecipes(
   }
 
   // split(/\s+/) - разделитель - любой пробельный символ, один и более подряд
-  // filter(Boolean) - убирает все пустые строки
-  const tokens = normalizedQuery.split(/\s+/).filter(Boolean);
+  const tokens = normalizedQuery.split(/\s+/);
 
   // находим рецепт, который содержит все токены
   return byCategory.filter((recipe) => {
-    const title = recipe.title.toLowerCase();
+    const title = normalizeName(recipe.title);
     return tokens.every((token) => title.includes(token));
   });
 }
