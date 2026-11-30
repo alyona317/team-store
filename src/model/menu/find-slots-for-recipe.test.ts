@@ -16,4 +16,13 @@ describe('findSlotsForRecipe', () => {
   it('если рецепта нет в меню - возвращает пустой массив', () => {
     expect(findSlotsForRecipe(MOCK_MENU_FILLED, 'recipe-7')).toEqual([]);
   });
+
+  it('не мутирует исходный menu', () => {
+    const menu = structuredClone(MOCK_MENU_FILLED);
+    const snapshot = structuredClone(menu);
+
+    findSlotsForRecipe(menu, 'recipe-2');
+
+    expect(menu).toEqual(snapshot);
+  });
 });
