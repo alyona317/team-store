@@ -1,4 +1,5 @@
 import { aggregateIngredients } from '../../model/shopping-list/aggregate-ingredients';
+import { makeItemKey } from '../../model/shopping-list/make-item-key';
 import type { Menu, Recipe, ShoppingItem } from '../../model/types';
 import { readLocalStorage, writeLocalStorage } from '../../state/local-storage';
 
@@ -37,17 +38,41 @@ export function createShoppingListState(initialMenu: Menu, recipes: Recipe[]) {
       }
     | null
     | undefined;
-  const customItems = new Map(
-    (Array.isArray(stored?.customItems) ? stored.customItems : [])
-      .filter(isCustomItem)
-      .map((item) => [item.key, item]),
-  );
+  const customItems = new Map<string, ShoppingItem>();
+  const storedItems = Array.isArray(stored?.customItems)
+    ? stored.customItems.filter(isCustomItem)
+    : [];
+  for (const item of storedItems) mergeCustomItem(item);
+
   const checkedKeys = readKeys(stored?.checkedKeys);
   const removedKeys = readKeys(stored?.removedKeys);
   const recipeIds = new Set(recipes.map(({ id }) => id));
   let menu = initialMenu;
   let menuItems = aggregateIngredients(menu, recipes);
   let nextCustomId = 0;
+
+  function mergeCustomItem(item: ShoppingItem) {
+    const ingredientKey = makeItemKey(item.name, item.unit);
+    for (const existing of customItems.values()) {
+      if (
+        existing.key === item.key ||
+        existing.checked !== item.checked ||
+        makeItemKey(existing.name, existing.unit) !== ingredientKey
+      ) {
+        continue;
+      }
+
+      if (item.quantity === null) return existing.key;
+      const quantity = (existing.quantity ?? 0) + item.quantity;
+      if (!Number.isFinite(quantity)) continue;
+
+      existing.quantity = quantity;
+      return existing.key;
+    }
+
+    customItems.set(item.key, item);
+    return item.key;
+  }
 
   function save() {
     writeLocalStorage(storageKey, {
@@ -101,7 +126,7 @@ export function createShoppingListState(initialMenu: Menu, recipes: Recipe[]) {
 
       let key = `custom-${nextCustomId++}`;
       while (customItems.has(key)) key = `custom-${nextCustomId++}`;
-      customItems.set(key, {
+      mergeCustomItem({
         key,
         name: trimmedName,
         quantity,
@@ -113,9 +138,13 @@ export function createShoppingListState(initialMenu: Menu, recipes: Recipe[]) {
       return true;
     },
     setChecked(key: string, checked: boolean) {
+      let focusKey = key;
       const customItem = customItems.get(key);
       if (customItem) {
-        customItem.checked = checked;
+        if (customItem.checked !== checked) {
+          focusKey = mergeCustomItem({ ...customItem, checked });
+          if (focusKey !== key) customItems.delete(key);
+        }
       } else if (
         menuItems.some((item) => item.key === key) &&
         !removedKeys.has(key)
@@ -124,6 +153,7 @@ export function createShoppingListState(initialMenu: Menu, recipes: Recipe[]) {
         else checkedKeys.delete(key);
       }
       save();
+      return focusKey;
     },
     removeItem(key: string) {
       remove(key);

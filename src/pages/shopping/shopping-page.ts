@@ -47,8 +47,7 @@ export function renderShoppingPage(): BaseComponent {
       const { row, checkbox } = createShoppingRow(
         item,
         (checked) => {
-          state.setChecked(item.key, checked);
-          renderItems(item.key);
+          renderItems(state.setChecked(item.key, checked));
         },
         () => {
           state.removeItem(item.key);

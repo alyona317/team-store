@@ -85,3 +85,37 @@ describe('синхронизация списка покупок с планер
     expect(new MenuState().menu$.get()).toEqual(menu);
   });
 });
+
+it('объединяет сохранённые и новые добавки с одинаковым названием и единицей', () => {
+  localStorage.setItem(
+    'meal-planner:shopping',
+    JSON.stringify({
+      customItems: [1, 2].map((quantity) => ({
+        key: `custom-${quantity}`,
+        name: 'рыба',
+        quantity,
+        unit: null,
+        source: 'custom',
+        checked: false,
+      })),
+    }),
+  );
+  const shopping = createShoppingListState(emptyMenu, recipes);
+  expect(shopping.items).toMatchObject([{ quantity: 3 }]);
+
+  shopping.addCustomItem(' Рыба ', 2, null);
+  shopping.addCustomItem('рыба', 1, 'кг');
+  expect(shopping.items).toMatchObject([
+    { quantity: 5, unit: null },
+    { quantity: 1, unit: 'кг' },
+  ]);
+
+  shopping.setChecked(shopping.items[0].key, true);
+  shopping.addCustomItem('рыба', 2, null);
+  expect(shopping.items).toHaveLength(3);
+  shopping.setChecked(shopping.items[0].key, false);
+  expect(createShoppingListState(emptyMenu, recipes).items).toMatchObject([
+    { quantity: 1, unit: 'кг' },
+    { quantity: 7, unit: null, checked: false },
+  ]);
+});
