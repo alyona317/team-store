@@ -35,8 +35,12 @@
   transform: translateY(-20%) rotate(225deg);
 }
 
+.recipe-card__add--in-menu .recipe-card__add-trigger {
+  background: var(--ink-background);
+}
+
 .recipe-card__add-trigger:hover {
-  background: var(--color-accent-soft);
+  background: var(--color-line);
 }
 
 .recipe-card:has(.recipe-card__add--open) {
@@ -50,13 +54,13 @@
   right: 0;
   z-index: 5;
   list-style: none;
-  padding: 1px;
+  padding: 0;
   margin: 0;
   display: flex;
   flex-direction: column;
   background: var(--color-surface);
   border: 1px solid var(--color-line);
-  border-radius: 24px;
+  border-radius: 17px;
 }
 
 .recipe-card__slot-picker[hidden] {

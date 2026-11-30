@@ -134,6 +134,10 @@ export function renderAddToMenu(
         ? '+ В меню'
         : `✓ В меню${inSlots.length > 1 ? ` (${inSlots.length})` : ''}`,
     );
+    root.element.classList.toggle(
+      'recipe-card__add--in-menu',
+      inSlots.length > 0,
+    );
 
     for (const slot of MEAL_SLOTS) {
       const slotButton = options.get(slot);
