@@ -27,17 +27,25 @@ export function renderAboutUsPage(): string {
       firstName: 'Алёна',
       lastName: 'Ощепкова',
       github: 'alyona317',
+      photoFile: 'alena317.jpeg',
       description: 'текст',
     },
     {
       firstName: 'Анна',
       lastName: 'Демьянович',
       github: 'theFoxTale',
+      photoFile: 'theFoxTale.jpeg',
       description: 'текст',
     },
   ];
 
-  for (const { firstName, lastName, description, github } of developers) {
+  for (const {
+    firstName,
+    lastName,
+    description,
+    github,
+    photoFile,
+  } of developers) {
     const card = new BaseComponent({
       tag: 'article',
       className: ['about-page__developer'],
@@ -47,8 +55,13 @@ export function renderAboutUsPage(): string {
     });
     const photo = new BaseComponent({
       className: ['about-page__photo'],
-      attrs: { 'aria-hidden': 'true' },
     });
+    photo.append(
+      new BaseComponent({
+        tag: 'img',
+        attrs: { src: `/images/${photoFile}`, alt: '' },
+      }),
+    );
     const name = new BaseComponent({ tag: 'h3', text: firstName });
     name.append(
       new BaseComponent({ tag: 'br' }),
