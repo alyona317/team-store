@@ -1,5 +1,6 @@
 import { BaseComponent } from '../../core';
-import type { Menu, Recipe } from '../../model/types';
+import { MOCK_RECIPES } from '../../data';
+import { menuState } from '../../state';
 import { createPurchasedSection } from './purchased';
 import { createShoppingRow } from './shopping-row';
 import { createToBuySection } from './to-buy';
@@ -8,11 +9,8 @@ import { createShoppingListState } from './shopping-list-state';
 import './shopping-page.css';
 
 /** Собирает страницу покупок и связывает её элементы с состоянием списка. */
-export function renderShoppingPage(
-  menu: Menu,
-  recipes: Recipe[],
-): BaseComponent {
-  const state = createShoppingListState(menu, recipes);
+export function renderShoppingPage(): BaseComponent {
+  const state = createShoppingListState(menuState.menu$.get(), MOCK_RECIPES);
 
   const page = new BaseComponent({ className: ['shopping-page'] });
   const toolbar = new BaseComponent({ className: ['shopping-toolbar'] });
@@ -84,6 +82,9 @@ export function renderShoppingPage(
     renderItems();
   });
 
-  renderItems();
+  page.subscribe(menuState.menu$, (menu) => {
+    state.updateMenu(menu);
+    renderItems();
+  });
   return page;
 }

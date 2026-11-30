@@ -9,5 +9,6 @@ export function renderShoppingListButton(): BaseComponent<'button'> {
     text: 'Сформировать список покупок',
     icon: createSvgElement(basketIcon),
     className: ['daily-menu__button'],
+    onClick: () => window.location.assign('/shopping'),
   });
 }
