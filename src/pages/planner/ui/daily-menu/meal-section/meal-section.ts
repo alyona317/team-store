@@ -1,19 +1,19 @@
 import threeLines from '../../../../../assets/images/three-lines.webp';
-import addIcon from '../../../../../assets/svg/add.svg?raw';
 
-import { createButtonWithIcon } from '../../../../../components';
 import { BaseComponent } from '../../../../../core';
 import { MEAL_SLOT_LABELS } from '../../../../../model/labels.ts';
 import type { MealSlot, Recipe } from '../../../../../model/types.ts';
-import { createSvgElement } from '../../../../../utils';
 
 import { renderMenuItem } from '../menu-item';
+import { renderAddDish } from './add-dish';
 
 import './meal-section.css';
 
 export function renderMealSection(
   slotName: MealSlot,
   recipes: Recipe[],
+  catalog: Recipe[],
+  onAdd: (slot: MealSlot, recipeId: string) => void,
   onRemove: (slot: MealSlot, recipeId: string) => void,
 ) {
   const slotContainer = new BaseComponent({
@@ -63,13 +63,11 @@ export function renderMealSection(
     }
   }
 
-  const slotButton = createButtonWithIcon({
-    text: 'Добавить блюдо',
-    icon: createSvgElement(addIcon),
-    className: ['meal-section__button'],
-  });
-
-  slotContainer.append(slotHeader, slotList, slotButton);
+  slotContainer.append(
+    slotHeader,
+    slotList,
+    renderAddDish(slotName, recipes, catalog, onAdd),
+  );
 
   return slotContainer;
 }

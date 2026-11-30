@@ -14,6 +14,7 @@ import './daily-menu.css';
 
 export function renderDailyMenu(
   menu$: Observable<Menu>,
+  onAdd: (slot: MealSlot, recipeId: string) => void,
   onRemove: (slot: MealSlot, recipeId: string) => void,
 ): BaseComponent {
   const dailyMenuContainer = new BaseComponent({
@@ -47,7 +48,9 @@ export function renderDailyMenu(
         .filter((recipe): recipe is Recipe => recipe !== undefined);
 
       if (!isMealSlot(slotKey)) continue;
-      slotsContainer.append(renderMealSection(slotKey, recipes, onRemove));
+      slotsContainer.append(
+        renderMealSection(slotKey, recipes, MOCK_RECIPES, onAdd, onRemove),
+      );
     }
   });
 

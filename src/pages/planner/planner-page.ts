@@ -29,7 +29,7 @@ export function renderPlannerPage(): BaseComponent {
 
   pageWrapper.append(
     renderRecipeCatalog(menu$, onAdd, onRemove),
-    renderDailyMenu(menu$, onRemove),
+    renderDailyMenu(menu$, onAdd, onRemove),
   );
 
   pageContainer.append(pageWrapper);
