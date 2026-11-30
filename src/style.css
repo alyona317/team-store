@@ -9,12 +9,13 @@
   --color-ink: #2d448a;
   --color-border: #91a5df;
   --color-line: #bdc8df;
+  --ink-background: rgba(189, 200, 223, 0.7);
 
   /* Оранжевые акценты */
   --color-accent: #f07b28;
   --color-accent-soft: #ffe0b3;
   --color-accent-border: #ffb578;
-
+  --color-accent-hover: #fff2e0;
   /* Купленные позиции */
   --color-text-muted: #8c8585;
   --color-text-main: #3f3935;
@@ -31,6 +32,7 @@
   --font-size-body: 16px;
   --font-size-button: 16px;
   --font-size-meta: 13px;
+  --font-size-hovered-meta: 15px;
 
   --font-weight-regular: 400;
   --font-weight-medium: 500;

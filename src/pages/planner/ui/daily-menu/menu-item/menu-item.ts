@@ -6,7 +6,7 @@ import { createSvgElement } from '../../../../../utils';
 
 import './menu-item.css';
 
-export function renderMenuItem(recipe: Recipe) {
+export function renderMenuItem(recipe: Recipe, onRemove: () => void) {
   const listItem = new BaseComponent({
     tag: 'li',
     className: ['menu-item'],
@@ -37,6 +37,7 @@ export function renderMenuItem(recipe: Recipe) {
     },
   });
   removeButton.element.append(createSvgElement(closeIcon));
+  removeButton.addEventListener('click', onRemove);
 
   dish.append(marker, title);
   listItem.append(dish, removeButton);

@@ -6,6 +6,7 @@ import timerIcon from '../../../../../assets/svg/timer.svg?raw';
 import { BaseComponent, Observable } from '../../../../../core';
 import type { Recipe } from '../../../../../model/types.ts';
 import { renderInfoItem } from '../info-item';
+import { renderAddToMenu } from '../add-to-menu';
 
 import './recipe-card.css';
 
@@ -17,14 +18,14 @@ export function renderRecipeCardSection(
   container.subscribe(visibleRecipes$, (recipes) => {
     container.clear();
     for (const recipe of recipes) {
-      container.append(buildCard(recipe));
+      container.append(renderCard(recipe));
     }
   });
 
   return container;
 }
 
-function buildCard(recipe: Recipe): BaseComponent {
+function renderCard(recipe: Recipe): BaseComponent {
   const recipeCard = new BaseComponent({
     className: ['recipe-card'],
     attrs: { 'data-recipe-id': recipe.id },
@@ -69,7 +70,8 @@ function buildCard(recipe: Recipe): BaseComponent {
 
   infoContainer.append(renderInfoItem(timerIcon, recipe.cookingTime + ' мин'));
 
-  recipeCard.append(image, title, underlineImage, infoContainer);
+  const addControl = renderAddToMenu(recipe);
+  recipeCard.append(image, title, underlineImage, infoContainer, addControl);
 
   return recipeCard;
 }
