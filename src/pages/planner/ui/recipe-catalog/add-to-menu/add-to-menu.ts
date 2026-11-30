@@ -1,21 +1,16 @@
-import { BaseComponent, Observable } from '../../../../../core';
+import { BaseComponent } from '../../../../../core';
+import { MEAL_SLOT_LABELS } from '../../../../../model/labels.ts';
+import { findSlotsForRecipe } from '../../../../../model/menu';
 import {
   MEAL_SLOTS,
   type MealSlot,
-  type Menu,
   type Recipe,
 } from '../../../../../model/types.ts';
-import { MEAL_SLOT_LABELS } from '../../../../../model/labels.ts';
-import { findSlotsForRecipe } from '../../../../../model/menu';
+import { menuState } from '../../../../../state';
 
 import './add-to-menu.css';
 
-export function renderAddToMenu(
-  recipe: Recipe,
-  menu$: Observable<Menu>,
-  onAdd: (slot: MealSlot, recipeId: string) => void,
-  onRemove: (slot: MealSlot, recipeId: string) => void,
-): BaseComponent<'div'> {
+export function renderAddToMenu(recipe: Recipe): BaseComponent<'div'> {
   const listId = `add-to-menu-${recipe.id}`;
 
   const root = new BaseComponent({
@@ -62,9 +57,9 @@ export function renderAddToMenu(
     });
 
     slotButton.addEventListener('click', () => {
-      const inSlot = menu$.get().slots[slot].includes(recipe.id);
-      if (inSlot) onRemove(slot, recipe.id);
-      else onAdd(slot, recipe.id);
+      const inSlot = menuState.menu$.get().slots[slot].includes(recipe.id);
+      if (inSlot) menuState.remove(slot, recipe.id);
+      else menuState.add(slot, recipe.id);
     });
 
     options.set(slot, slotButton);
@@ -126,7 +121,7 @@ export function renderAddToMenu(
     setOpen(false);
   });
 
-  root.subscribe(menu$, (menu) => {
+  root.subscribe(menuState.menu$, (menu) => {
     const inSlots = findSlotsForRecipe(menu, recipe.id);
 
     trigger.setText(

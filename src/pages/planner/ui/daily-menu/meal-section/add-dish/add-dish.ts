@@ -3,6 +3,7 @@ import addIcon from '../../../../../../assets/svg/add.svg?raw';
 import { createButtonWithIcon } from '../../../../../../components';
 import { BaseComponent } from '../../../../../../core';
 import type { MealSlot, Recipe } from '../../../../../../model/types.ts';
+import { menuState } from '../../../../../../state';
 import { createSvgElement } from '../../../../../../utils';
 
 import './add-dish.css';
@@ -11,7 +12,6 @@ export function renderAddDish(
   slotName: MealSlot,
   recipes: Recipe[],
   catalog: Recipe[],
-  onAdd: (slot: MealSlot, recipeId: string) => void,
 ): BaseComponent {
   const takenIds = new Set(recipes.map((recipe) => recipe.id));
   const available = catalog.filter((recipe) => !takenIds.has(recipe.id));
@@ -51,13 +51,18 @@ export function renderAddDish(
   } else {
     for (const recipe of available) {
       const item = new BaseComponent({ tag: 'li' });
+
       const option = new BaseComponent({
         tag: 'button',
         className: ['meal-section__picker-option'],
         attrs: { type: 'button', role: 'option' },
         text: recipe.title,
       });
-      option.addEventListener('click', () => onAdd(slotName, recipe.id));
+
+      option.addEventListener('click', () =>
+        menuState.add(slotName, recipe.id),
+      );
+
       item.append(option);
       list.append(item);
     }

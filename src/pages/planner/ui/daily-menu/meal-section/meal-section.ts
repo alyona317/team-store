@@ -3,6 +3,7 @@ import threeLines from '../../../../../assets/images/three-lines.webp';
 import { BaseComponent } from '../../../../../core';
 import { MEAL_SLOT_LABELS } from '../../../../../model/labels.ts';
 import type { MealSlot, Recipe } from '../../../../../model/types.ts';
+import { menuState } from '../../../../../state';
 
 import { renderMenuItem } from '../menu-item';
 import { renderAddDish } from './add-dish';
@@ -13,8 +14,6 @@ export function renderMealSection(
   slotName: MealSlot,
   recipes: Recipe[],
   catalog: Recipe[],
-  onAdd: (slot: MealSlot, recipeId: string) => void,
-  onRemove: (slot: MealSlot, recipeId: string) => void,
 ) {
   const slotContainer = new BaseComponent({
     className: ['meal-section'],
@@ -58,7 +57,7 @@ export function renderMealSection(
   } else {
     for (const recipe of recipes) {
       slotList.append(
-        renderMenuItem(recipe, () => onRemove(slotName, recipe.id)),
+        renderMenuItem(recipe, () => menuState.remove(slotName, recipe.id)),
       );
     }
   }
@@ -66,7 +65,7 @@ export function renderMealSection(
   slotContainer.append(
     slotHeader,
     slotList,
-    renderAddDish(slotName, recipes, catalog, onAdd),
+    renderAddDish(slotName, recipes, catalog),
   );
 
   return slotContainer;

@@ -1,22 +1,15 @@
-import { BaseComponent, Observable } from '../../../../core';
+import { BaseComponent } from '../../../../core';
 import { MOCK_RECIPES } from '../../../../data';
 import { isMealSlot } from '../../../../model/labels.ts';
-import {
-  type MealSlot,
-  type Menu,
-  type Recipe,
-} from '../../../../model/types.ts';
+import type { Recipe } from '../../../../model/types.ts';
+import { menuState } from '../../../../state';
 
 import { renderShoppingListButton } from '../shopping-list-button';
 import { renderMealSection } from './meal-section';
 
 import './daily-menu.css';
 
-export function renderDailyMenu(
-  menu$: Observable<Menu>,
-  onAdd: (slot: MealSlot, recipeId: string) => void,
-  onRemove: (slot: MealSlot, recipeId: string) => void,
-): BaseComponent {
+export function renderDailyMenu(): BaseComponent {
   const dailyMenuContainer = new BaseComponent({
     className: ['daily-menu'],
   });
@@ -39,7 +32,7 @@ export function renderDailyMenu(
   );
 
   // подписка: на каждое изменение menu$ — перерисовка слотов
-  slotsContainer.subscribe(menu$, (menu) => {
+  slotsContainer.subscribe(menuState.menu$, (menu) => {
     slotsContainer.clear();
 
     for (const [slotKey, ids] of Object.entries(menu.slots)) {
@@ -48,9 +41,7 @@ export function renderDailyMenu(
         .filter((recipe): recipe is Recipe => recipe !== undefined);
 
       if (!isMealSlot(slotKey)) continue;
-      slotsContainer.append(
-        renderMealSection(slotKey, recipes, MOCK_RECIPES, onAdd, onRemove),
-      );
+      slotsContainer.append(renderMealSection(slotKey, recipes, MOCK_RECIPES));
     }
   });
 

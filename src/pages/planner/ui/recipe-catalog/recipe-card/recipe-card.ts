@@ -4,7 +4,7 @@ import fireIcon from '../../../../../assets/svg/fire.svg?raw';
 import timerIcon from '../../../../../assets/svg/timer.svg?raw';
 
 import { BaseComponent, Observable } from '../../../../../core';
-import type { MealSlot, Menu, Recipe } from '../../../../../model/types.ts';
+import type { Recipe } from '../../../../../model/types.ts';
 import { renderInfoItem } from '../info-item';
 import { renderAddToMenu } from '../add-to-menu';
 
@@ -12,28 +12,20 @@ import './recipe-card.css';
 
 export function renderRecipeCardSection(
   visibleRecipes$: Observable<Recipe[]>,
-  menu$: Observable<Menu>,
-  onAdd: (slot: MealSlot, recipeId: string) => void,
-  onRemove: (slot: MealSlot, recipeId: string) => void,
 ): BaseComponent {
   const container = new BaseComponent({ className: ['recipe-list'] });
 
   container.subscribe(visibleRecipes$, (recipes) => {
     container.clear();
     for (const recipe of recipes) {
-      container.append(renderCard(recipe, menu$, onAdd, onRemove));
+      container.append(renderCard(recipe));
     }
   });
 
   return container;
 }
 
-function renderCard(
-  recipe: Recipe,
-  menu$: Observable<Menu>,
-  onAdd: (slot: MealSlot, recipeId: string) => void,
-  onRemove: (slot: MealSlot, recipeId: string) => void,
-): BaseComponent {
+function renderCard(recipe: Recipe): BaseComponent {
   const recipeCard = new BaseComponent({
     className: ['recipe-card'],
     attrs: { 'data-recipe-id': recipe.id },
@@ -78,7 +70,7 @@ function renderCard(
 
   infoContainer.append(renderInfoItem(timerIcon, recipe.cookingTime + ' мин'));
 
-  const addControl = renderAddToMenu(recipe, menu$, onAdd, onRemove);
+  const addControl = renderAddToMenu(recipe);
   recipeCard.append(image, title, underlineImage, infoContainer, addControl);
 
   return recipeCard;
