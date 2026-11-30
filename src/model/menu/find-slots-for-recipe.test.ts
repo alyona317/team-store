@@ -1,0 +1,19 @@
+import { describe, expect, it } from 'vitest';
+import { MOCK_MENU_FILLED } from '../../data';
+import { findSlotsForRecipe } from './find-slots-for-recipe.ts';
+
+describe('findSlotsForRecipe', () => {
+  it('если рецепт есть в одном слоте - возвращает массив из одного элемента', () => {
+    const slots = findSlotsForRecipe(MOCK_MENU_FILLED, 'recipe-5');
+    expect(slots).toEqual(['breakfast']);
+  });
+
+  it('если рецепт в двух слотах - возвращает массив, который содержит оба слота', () => {
+    const slots = findSlotsForRecipe(MOCK_MENU_FILLED, 'recipe-1');
+    expect(slots).toEqual(['lunch', 'dinner']);
+  });
+
+  it('если рецепта нет в меню - возвращает пустой массив', () => {
+    expect(findSlotsForRecipe(MOCK_MENU_FILLED, 'recipe-7')).toEqual([]);
+  });
+});
