@@ -47,10 +47,20 @@ export function renderMealSection(
     className: ['meal-section__list'],
   });
 
-  for (const recipe of recipes) {
+  if (recipes.length === 0) {
     slotList.append(
-      renderMenuItem(recipe, () => onRemove(slotName, recipe.id)),
+      new BaseComponent({
+        tag: 'li',
+        className: ['meal-section__empty'],
+        text: 'Пока ничего не добавлено',
+      }),
     );
+  } else {
+    for (const recipe of recipes) {
+      slotList.append(
+        renderMenuItem(recipe, () => onRemove(slotName, recipe.id)),
+      );
+    }
   }
 
   const slotButton = createButtonWithIcon({

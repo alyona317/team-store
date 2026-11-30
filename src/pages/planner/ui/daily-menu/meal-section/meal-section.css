@@ -63,3 +63,10 @@
   transform: scale(1.05);
   box-shadow: 0 6px 10px -6px rgba(45, 68, 138, 0.5);
 }
+
+.meal-section__empty {
+  font-size: var(--font-size-recipe);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-muted);
+  user-select: none;
+}
