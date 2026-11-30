@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { normalizeName } from '../normalize-name.js';
+import { normalizeName } from './normalize-name.ts';
 
 describe('normalizeName', () => {
   it('удаляет пробелы в начале и в конце строки', () => {
