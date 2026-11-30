@@ -1,7 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Menu, Recipe } from '../../model/types';
 import { MenuState } from '../../state/menu-state';
-import { createShoppingListState } from './shopping-list-state';
+import {
+  createShoppingListState,
+  transferMenuToShoppingList,
+} from './shopping-list-state';
 
 const emptyMenu: Menu = {
   slots: { breakfast: [], lunch: [], dinner: [], snack: [] },
@@ -83,6 +86,36 @@ describe('синхронизация списка покупок с планер
 
     expect(createShoppingListState(menu, recipes).items).toEqual([]);
     expect(new MenuState().menu$.get()).toEqual(menu);
+  });
+
+  it('переносит меню дня в список покупок и возвращает удалённые ингредиенты', () => {
+    const catalog: Recipe[] = [
+      ...recipes,
+      {
+        id: 'salad',
+        title: 'Салат',
+        category: 'salad',
+        cookingTime: 5,
+        ingredients: [{ name: 'Огурец', quantity: 1, unit: 'шт' }],
+      },
+    ];
+    const planner = new MenuState();
+    planner.add('breakfast', 'porridge');
+    const shopping = createShoppingListState(planner.menu$.get(), catalog);
+    shopping.removeItem(shopping.items[0].key);
+    shopping.addCustomItem('Хлеб', null, null);
+    shopping.setChecked(shopping.items[0].key, true);
+
+    planner.add('lunch', 'salad');
+    transferMenuToShoppingList(planner.menu$.get());
+
+    const reopened = createShoppingListState(emptyMenu, catalog);
+    expect(reopened.recipeCount).toBe(2);
+    expect(reopened.items).toMatchObject([
+      { name: 'Молоко', quantity: 200, source: 'menu', checked: false },
+      { name: 'Огурец', quantity: 1, source: 'menu', checked: false },
+      { name: 'Хлеб', source: 'custom', checked: true },
+    ]);
   });
 });
 
