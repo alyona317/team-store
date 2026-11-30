@@ -1,0 +1,95 @@
+.recipe-card__add {
+  position: relative;
+  margin-top: auto;
+  font-size: var(--font-size-meta);
+}
+
+.recipe-card__add-trigger {
+  position: relative;
+  width: 100%;
+  padding: 4px 28px 4px 12px;
+  border: 1px solid var(--color-ink);
+  border-radius: var(--radius-button);
+  text-align: center;
+  font-size: inherit;
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.4;
+  background: rgba(255, 248, 238, 0.5);
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.recipe-card__add-trigger::after {
+  content: '';
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-70%) rotate(45deg);
+}
+
+.recipe-card__add--open .recipe-card__add-trigger::after {
+  transform: translateY(-20%) rotate(225deg);
+}
+
+.recipe-card__add-trigger:hover {
+  background: var(--color-accent-soft);
+}
+
+.recipe-card:has(.recipe-card__add--open) {
+  z-index: 2;
+}
+
+.recipe-card__slot-picker {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 5;
+  list-style: none;
+  padding: 1px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: 24px;
+}
+
+.recipe-card__slot-picker[hidden] {
+  display: none;
+}
+
+.recipe-card__slot-picker li {
+  margin: 0;
+  padding: 0;
+}
+
+.recipe-card__slot-option {
+  width: 100%;
+  padding: 6px 12px;
+  background: transparent;
+  border: 0 solid var(--color-line);
+  border-radius: 24px;
+  font-size: inherit;
+  font-weight: var(--font-weight-semibold);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.3s ease,
+    font-size 0.3s ease;
+}
+
+.recipe-card__slot-option:hover:not(.recipe-card__slot-option--checked) {
+  background: var(--color-accent-hover);
+  font-size: var(--font-size-hovered-meta);
+}
+
+.recipe-card__slot-option--checked {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent);
+  font-size: var(--font-size-hovered-meta);
+}

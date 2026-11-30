@@ -1,6 +1,6 @@
 import { BaseComponent, Observable } from '../../core';
 import { MOCK_MENU_FILLED } from '../../data';
-import { removeRecipeFromSlot } from '../../model/menu';
+import { addRecipeToSlot, removeRecipeFromSlot } from '../../model/menu';
 import type { MealSlot, Menu } from '../../model/types.ts';
 
 import { renderDailyMenu } from './ui/daily-menu';
@@ -19,11 +19,18 @@ export function renderPlannerPage(): BaseComponent {
     className: ['planner-page__wrapper'],
   });
 
+  const onAdd = (slot: MealSlot, recipeId: string): void => {
+    menu$.update((menu) => addRecipeToSlot(menu, slot, recipeId));
+  };
+
   const onRemove = (slot: MealSlot, recipeId: string): void => {
     menu$.update((menu) => removeRecipeFromSlot(menu, slot, recipeId));
   };
 
-  pageWrapper.append(renderRecipeCatalog(), renderDailyMenu(menu$, onRemove));
+  pageWrapper.append(
+    renderRecipeCatalog(menu$, onAdd, onRemove),
+    renderDailyMenu(menu$, onRemove),
+  );
 
   pageContainer.append(pageWrapper);
 
